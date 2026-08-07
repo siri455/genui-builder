@@ -422,102 +422,379 @@ export const PRESET_TEMPLATES: PresetTemplate[] = [
 export function getFallbackSchemaForPrompt(prompt: string): UISchema {
   const lower = prompt.toLowerCase();
 
+  // 1. Single Form / Registration (Prioritized over generic dashboards)
+  if (lower.includes('form') || lower.includes('register') || lower.includes('login') || lower.includes('signup')) {
+    const isStudent = lower.includes('student');
+    const title = isStudent ? 'Student Registration Form' : 'Registration Form';
+    const fields = isStudent 
+      ? [
+          { id: 'f-1', name: 'firstName', label: 'First Name', type: 'text', placeholder: 'Jane', required: true },
+          { id: 'f-2', name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Doe', required: true },
+          { id: 'f-3', name: 'email', label: 'Student Email', type: 'text', placeholder: 'jane.doe@university.edu', required: true },
+          { id: 'f-4', name: 'dob', label: 'Date of Birth', type: 'date', required: true },
+          { id: 'f-5', name: 'course', label: 'Course/Major', type: 'select', options: ['Computer Science', 'Business', 'Engineering', 'Arts', 'Science'] },
+          { id: 'f-6', name: 'enrollmentTerm', label: 'Enrollment Term', type: 'select', options: ['Fall 2026', 'Spring 2027', 'Summer 2027'] },
+        ]
+      : [
+          { id: 'f-1', name: 'firstName', label: 'First Name', type: 'text', placeholder: 'John', required: true },
+          { id: 'f-2', name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Doe', required: true },
+          { id: 'f-3', name: 'email', label: 'Email Address', type: 'text', placeholder: 'john@example.com', required: true },
+          { id: 'f-4', name: 'password', label: 'Password', type: 'text', placeholder: '••••••••', required: true },
+        ];
+
+    return {
+      title,
+      description: 'A custom interactive form generated based on your request.',
+      category: 'Form',
+      components: [
+        {
+          id: 'form-custom-1',
+          type: 'form',
+          title,
+          description: 'Please fill out the details below.',
+          submitLabel: 'Submit Registration',
+          fields,
+        },
+      ],
+    };
+  }
+
+  // 2. Startup Burn Rate / Finance
   if (lower.includes('burn') || lower.includes('expense') || lower.includes('finance') || lower.includes('budget')) {
     return PRESET_TEMPLATES[0].schema;
   }
-  if (lower.includes('student') || lower.includes('mark') || lower.includes('grade') || lower.includes('school') || lower.includes('academic')) {
+  // 2. Student Marks / Academic
+  if (lower.includes('student') || lower.includes('mark') || lower.includes('grade') || lower.includes('school') || lower.includes('academic') || lower.includes('exam')) {
     return PRESET_TEMPLATES[1].schema;
   }
-  if (lower.includes('workout') || lower.includes('fitness') || lower.includes('gym') || lower.includes('calorie') || lower.includes('exercise')) {
+  // 3. Fitness / Workout
+  if (lower.includes('workout') || lower.includes('fitness') || lower.includes('gym') || lower.includes('calorie') || lower.includes('exercise') || lower.includes('run')) {
     return PRESET_TEMPLATES[2].schema;
   }
-  if (lower.includes('saas') || lower.includes('user') || lower.includes('subscriber') || lower.includes('mrr') || lower.includes('analytic')) {
+  // 4. SaaS Analytics
+  if (lower.includes('saas') || lower.includes('mrr') || lower.includes('subscriber') || lower.includes('churn')) {
     return PRESET_TEMPLATES[3].schema;
   }
 
-  // Generic dynamic fallback schema customized to prompt
-  const title = prompt.trim().replace(/^(create|build|make|generate)\s+(a|an)?\s*/i, '');
-  const formattedTitle = title ? title.charAt(0).toUpperCase() + title.slice(1) : 'Custom Generated Interface';
+  // 5. E-Commerce / Inventory / Orders
+  if (lower.includes('e-commerce') || lower.includes('ecommerce') || lower.includes('store') || lower.includes('shop') || lower.includes('product') || lower.includes('inventory') || lower.includes('order')) {
+    return {
+      title: 'E-Commerce Store & Order Operations',
+      description: 'Real-time sales performance, inventory status, and recent order fulfillment tracking',
+      category: 'E-Commerce',
+      components: [
+        {
+          id: 'card-sales',
+          type: 'card',
+          title: 'Total Revenue Today',
+          value: '$8,420',
+          subtitle: '142 Orders fulfilled',
+          change: '+14.2% vs yesterday',
+          changeType: 'positive',
+          icon: 'DollarSign',
+          variant: 'success',
+        },
+        {
+          id: 'card-conversion',
+          type: 'card',
+          title: 'Store Conversion Rate',
+          value: '3.65%',
+          subtitle: '2,310 Unique visits',
+          change: '+0.4% conversion uplift',
+          changeType: 'positive',
+          icon: 'TrendingUp',
+          variant: 'primary',
+        },
+        {
+          id: 'card-inventory',
+          type: 'card',
+          title: 'Low Stock Alerts',
+          value: '5 Products',
+          subtitle: 'Needs warehouse restock',
+          change: '2 items out of stock',
+          changeType: 'negative',
+          icon: 'AlertCircle',
+          variant: 'danger',
+        },
+        {
+          id: 'chart-orders-trend',
+          type: 'chart',
+          title: 'Daily Orders vs Revenue Growth',
+          chartType: 'bar',
+          xAxisKey: 'day',
+          dataKeys: [
+            { key: 'orders', label: 'Order Volume', color: '#6366f1' },
+            { key: 'revenue', label: 'Revenue ($)', color: '#10b981' },
+          ],
+          data: [
+            { day: 'Mon', orders: 95, revenue: 5400 },
+            { day: 'Tue', orders: 110, revenue: 6800 },
+            { day: 'Wed', orders: 130, revenue: 7900 },
+            { day: 'Thu', orders: 125, revenue: 7200 },
+            { day: 'Fri', orders: 150, revenue: 9100 },
+            { day: 'Sat', orders: 180, revenue: 11400 },
+          ],
+        },
+        {
+          id: 'table-recent-orders',
+          type: 'table',
+          title: 'Recent Customer Orders',
+          columns: ['Order ID', 'Customer Name', 'Items', 'Total ($)', 'Fulfillment Status'],
+          rows: [
+            { 'Order ID': '#ORD-8901', 'Customer Name': 'Emma Watson', Items: 'Wireless Headphones', 'Total ($)': 189, 'Fulfillment Status': 'Shipped' },
+            { 'Order ID': '#ORD-8902', 'Customer Name': 'James Smith', Items: 'Ergonomic Desk Chair', 'Total ($)': 340, 'Fulfillment Status': 'Processing' },
+            { 'Order ID': '#ORD-8903', 'Customer Name': 'Sophia Martinez', Items: 'Mechanical Keyboard', 'Total ($)': 125, 'Fulfillment Status': 'Delivered' },
+          ],
+        },
+        {
+          id: 'form-add-product',
+          type: 'form',
+          title: 'Add New Product Listing',
+          submitLabel: 'Publish Product',
+          fields: [
+            { id: 'p1', name: 'title', label: 'Product Name', type: 'text', placeholder: 'e.g. Noise Cancelling Earbuds', required: true },
+            { id: 'p2', name: 'price', label: 'Retail Price ($)', type: 'number', placeholder: '99.99', required: true },
+            { id: 'p3', name: 'category', label: 'Category', type: 'select', options: ['Electronics', 'Apparel', 'Home & Kitchen', 'Fitness'] },
+            { id: 'p4', name: 'stock', label: 'Initial Inventory Count', type: 'number', placeholder: '50', required: true },
+          ],
+        },
+      ],
+    };
+  }
+
+  // 6. Project Management / Task / Todo
+  if (lower.includes('project') || lower.includes('task') || lower.includes('kanban') || lower.includes('todo') || lower.includes('sprint') || lower.includes('agile')) {
+    return {
+      title: 'Agile Project & Sprint Management Portal',
+      description: 'Track sprint velocity, pending deliverables, team capacity, and open tickets',
+      category: 'Project Management',
+      components: [
+        {
+          id: 'card-velocity',
+          type: 'card',
+          title: 'Sprint Velocity',
+          value: '48 Story Pts',
+          subtitle: 'Target: 50 pts',
+          change: '+6 pts vs previous sprint',
+          changeType: 'positive',
+          icon: 'Zap',
+          variant: 'primary',
+        },
+        {
+          id: 'card-open-bugs',
+          type: 'card',
+          title: 'Open Critical Bugs',
+          value: '2 Issues',
+          subtitle: 'High priority blockers',
+          change: '-3 resolved today',
+          changeType: 'positive',
+          icon: 'AlertCircle',
+          variant: 'warning',
+        },
+        {
+          id: 'card-completed',
+          type: 'card',
+          title: 'Tasks Completed',
+          value: '84%',
+          subtitle: '38 of 45 tasks finished',
+          change: 'Sprint ends in 3 days',
+          changeType: 'neutral',
+          icon: 'CheckCircle',
+          variant: 'success',
+        },
+        {
+          id: 'list-sprint-backlog',
+          type: 'list',
+          title: 'Active Sprint Deliverables',
+          items: [
+            { id: 't1', text: 'Refactor Auth middleware to support JWT refresh tokens', status: 'completed', tag: 'Backend', subtitle: 'Assigned to Sarah Chen' },
+            { id: 't2', text: 'Implement dark mode color tokens in Tailwind theme', status: 'in_progress', tag: 'UI/UX', subtitle: 'Assigned to Alex Rivera' },
+            { id: 't3', text: 'Set up automated E2E testing pipeline in GitHub Actions', status: 'pending', tag: 'DevOps', subtitle: 'Assigned to David Miller' },
+          ],
+        },
+        {
+          id: 'chart-sprint-burndown',
+          type: 'chart',
+          title: 'Sprint Burndown Curve',
+          chartType: 'line',
+          xAxisKey: 'day',
+          dataKeys: [
+            { key: 'ideal', label: 'Ideal Burndown', color: '#94a3b8' },
+            { key: 'actual', label: 'Remaining Hours', color: '#6366f1' },
+          ],
+          data: [
+            { day: 'Day 1', ideal: 100, actual: 100 },
+            { day: 'Day 3', ideal: 80, actual: 82 },
+            { day: 'Day 5', ideal: 60, actual: 55 },
+            { day: 'Day 7', ideal: 40, actual: 38 },
+            { day: 'Day 10', ideal: 0, actual: 12 },
+          ],
+        },
+        {
+          id: 'form-create-task',
+          type: 'form',
+          title: 'Create Ticket / Task',
+          submitLabel: 'Assign Ticket',
+          fields: [
+            { id: 'tf1', name: 'summary', label: 'Ticket Summary', type: 'text', placeholder: 'e.g. Fix button hover state contrast', required: true },
+            { id: 'tf2', name: 'priority', label: 'Priority', type: 'select', options: ['Low', 'Medium', 'High', 'Blocker'] },
+            { id: 'tf3', name: 'storyPoints', label: 'Estimate (Story Points)', type: 'number', placeholder: '3' },
+            { id: 'tf4', name: 'description', label: 'Detailed Specs', type: 'textarea', placeholder: 'Acceptance criteria...' },
+          ],
+        },
+      ],
+    };
+  }
+
+  // 7. Patient / Healthcare / Medical
+  if (lower.includes('patient') || lower.includes('health') || lower.includes('medical') || lower.includes('hospital') || lower.includes('doctor') || lower.includes('clinic')) {
+    return {
+      title: 'Patient Health & Clinical Care Portal',
+      description: 'Patient vital stats, upcoming clinical appointments, medication logs, and lab results',
+      category: 'Healthcare',
+      components: [
+        {
+          id: 'card-vitals',
+          type: 'card',
+          title: 'Blood Pressure',
+          value: '120/78 mmHg',
+          subtitle: 'Normal resting range',
+          change: 'Optimal vital sign',
+          changeType: 'positive',
+          icon: 'Heart',
+          variant: 'success',
+        },
+        {
+          id: 'card-heartrate',
+          type: 'card',
+          title: 'Resting Pulse',
+          value: '68 bpm',
+          subtitle: 'Measured 1 hr ago',
+          change: 'Stable trend',
+          changeType: 'neutral',
+          icon: 'Activity',
+          variant: 'primary',
+        },
+        {
+          id: 'card-appointments',
+          type: 'card',
+          title: 'Upcoming Consultations',
+          value: '2 Scheduled',
+          subtitle: 'Next: Dr. Smith (Cardiology)',
+          change: 'Aug 14 at 10:00 AM',
+          changeType: 'neutral',
+          icon: 'Clock',
+          variant: 'purple',
+        },
+        {
+          id: 'table-lab-results',
+          type: 'table',
+          title: 'Recent Laboratory Panels',
+          columns: ['Test Marker', 'Measured Value', 'Standard Reference', 'Evaluation'],
+          rows: [
+            { 'Test Marker': 'Fasting Glucose', 'Measured Value': '92 mg/dL', 'Standard Reference': '70-99 mg/dL', Evaluation: 'Normal' },
+            { 'Test Marker': 'Total Cholesterol', 'Measured Value': '185 mg/dL', 'Standard Reference': '< 200 mg/dL', Evaluation: 'Normal' },
+            { 'Test Marker': 'Vitamin D (25-OH)', 'Measured Value': '28 ng/mL', 'Standard Reference': '30-100 ng/mL', Evaluation: 'Mild Deficiency' },
+          ],
+        },
+        {
+          id: 'list-medications',
+          type: 'list',
+          title: 'Daily Prescriptions & Dosage',
+          items: [
+            { id: 'm1', text: 'Atorvastatin 10mg - 1 Tablet daily', status: 'completed', tag: 'Taken Morning', subtitle: 'Refill due in 15 days' },
+            { id: 'm2', text: 'Vitamin D3 2000 IU Supplement', status: 'completed', tag: 'Taken Morning', subtitle: 'Take with breakfast' },
+            { id: 'm3', text: 'Magnesium Glycinate 200mg', status: 'pending', tag: 'Nightly', subtitle: 'Take before sleep' },
+          ],
+        },
+      ],
+    };
+  }
+
+  // 8. Default dynamic fallback schema customized to prompt words
+  const rawTitle = prompt.trim().replace(/^(create|build|make|generate|design|show)\s+(a|an)?\s*/i, '');
+  const titleWords = rawTitle ? rawTitle.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : 'Custom Workspace';
 
   return {
-    title: `${formattedTitle} Overview`,
-    description: `Dynamic interactive UI generated for request: "${prompt}"`,
-    category: 'Custom App',
+    title: `${titleWords} Dashboard`,
+    description: `Offline-generated interactive UI layout tailored for request: "${prompt}"`,
+    category: 'Custom App (Offline)',
     components: [
       {
-        id: 'card-1',
+        id: 'card-offline-1',
         type: 'card',
-        title: 'Total Tracked Items',
-        value: '1,284',
-        subtitle: 'Active records',
-        change: '+8.4% this week',
+        title: `${titleWords} Volume`,
+        value: '1,420',
+        subtitle: 'Active records online',
+        change: '+12.5% increase',
         changeType: 'positive',
         icon: 'Layers',
         variant: 'primary',
       },
       {
-        id: 'card-2',
+        id: 'card-offline-2',
         type: 'card',
-        title: 'Completion Index',
-        value: '94.2%',
-        subtitle: 'Target: 90%',
-        change: '+2.1% vs average',
+        title: 'System Efficiency Rate',
+        value: '98.4%',
+        subtitle: 'Target: 95.0%',
+        change: '+1.8% vs average',
         changeType: 'positive',
         icon: 'CheckCircle',
         variant: 'success',
       },
       {
-        id: 'card-3',
+        id: 'card-offline-3',
         type: 'card',
-        title: 'Pending Reviews',
-        value: '14 Items',
-        subtitle: 'Needs action',
-        change: '-3 from yesterday',
+        title: 'Pending Approvals',
+        value: '8 Items',
+        subtitle: 'Awaiting review',
+        change: '2 items pending',
         changeType: 'neutral',
-        icon: 'AlertCircle',
+        icon: 'Clock',
         variant: 'warning',
       },
       {
-        id: 'chart-1',
+        id: 'chart-offline-1',
         type: 'chart',
-        title: 'Weekly Progress Metric',
+        title: `${titleWords} Trailing Activity`,
         chartType: 'area',
         xAxisKey: 'period',
         dataKeys: [
-          { key: 'target', label: 'Target Objective', color: '#818cf8' },
+          { key: 'target', label: 'Expected Baseline', color: '#818cf8' },
           { key: 'actual', label: 'Actual Output', color: '#34d399' },
         ],
         data: [
-          { period: 'Week 1', target: 100, actual: 92 },
-          { period: 'Week 2', target: 120, actual: 118 },
-          { period: 'Week 3', target: 140, actual: 145 },
-          { period: 'Week 4', target: 160, actual: 172 },
+          { period: 'Jan', target: 200, actual: 210 },
+          { period: 'Feb', target: 240, actual: 255 },
+          { period: 'Mar', target: 280, actual: 290 },
+          { period: 'Apr', target: 320, actual: 345 },
+          { period: 'May', target: 360, actual: 380 },
         ],
       },
       {
-        id: 'table-1',
+        id: 'table-offline-1',
         type: 'table',
-        title: 'Primary Data Ledger',
-        columns: ['Item ID', 'Description', 'Category', 'Status', 'Last Updated'],
+        title: `${titleWords} Core Records`,
+        columns: ['Record ID', 'Item Title', 'Category', 'Status', 'Date'],
         rows: [
-          { 'Item ID': 'REC-001', Description: 'Initial system deployment', Category: 'Core', Status: 'Active', 'Last Updated': 'Today' },
-          { 'Item ID': 'REC-002', Description: 'Data pipeline synchronization', Category: 'Integration', Status: 'Completed', 'Last Updated': 'Yesterday' },
-          { 'Item ID': 'REC-003', Description: 'User feedback evaluation', Category: 'Research', Status: 'In Progress', 'Last Updated': '2 days ago' },
+          { 'Record ID': '#REC-01', 'Item Title': `${titleWords} Entry A`, Category: 'Primary', Status: 'Active', Date: 'Today' },
+          { 'Record ID': '#REC-02', 'Item Title': `${titleWords} Entry B`, Category: 'Secondary', Status: 'Completed', Date: 'Yesterday' },
+          { 'Record ID': '#REC-03', 'Item Title': `${titleWords} Entry C`, Category: 'Primary', Status: 'In Progress', Date: '3 days ago' },
         ],
       },
       {
-        id: 'form-1',
+        id: 'form-offline-1',
         type: 'form',
-        title: 'Add New Record',
-        description: 'Submit information to append to the active workspace',
-        submitLabel: 'Save Record',
+        title: `Submit New ${titleWords} Item`,
+        description: 'Input details to add a record directly to your local offline workspace',
+        submitLabel: 'Save Item',
         fields: [
-          { id: 'field-1', name: 'title', label: 'Record Title', type: 'text', placeholder: 'Enter record title...', required: true },
-          { id: 'field-2', name: 'category', label: 'Category', type: 'select', options: ['Operational', 'Strategic', 'Administrative', 'Experimental'] },
-          { id: 'field-3', name: 'priority', label: 'Priority Level', type: 'select', options: ['Low', 'Medium', 'High', 'Urgent'] },
-          { id: 'field-4', name: 'details', label: 'Detailed Description', type: 'textarea', placeholder: 'Add additional context or notes...' },
+          { id: 'f-1', name: 'name', label: 'Item Name', type: 'text', placeholder: 'Enter name...', required: true },
+          { id: 'f-2', name: 'category', label: 'Category', type: 'select', options: ['Category Alpha', 'Category Beta', 'Category Gamma'] },
+          { id: 'f-3', name: 'notes', label: 'Notes & Comments', type: 'textarea', placeholder: 'Add relevant details...' },
         ],
       },
     ],
   };
 }
+

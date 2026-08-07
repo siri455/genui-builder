@@ -148,8 +148,9 @@ A UIComponent can be one of:
    }
 
 Rules:
-- Create 4 to 8 diverse, realistic, and complete UI components that logically fit the user's prompt.
-- Always include at least 2-3 stat cards, 1 relevant chart with 4-6 data points, 1 table or list, and 1 form or action group.
+- Generate UI components that logically fit the user's prompt.
+- If the user asks for a specific component (like a "registration form", "settings table", or "profile card"), you should generate just that component or a focused layout centered around it. Do not force a full dashboard.
+- If the user asks for a full dashboard or complex layout, create 4 to 8 diverse, realistic, and complete UI components (e.g. cards, charts, tables).
 - Provide clean, professional labels and plausible mock data tailored to the specific request domain (e.g. startup, fitness, education, project tracking, e-commerce, recipe management, real estate, etc.).
 - Never leave fields empty. Ensure every component has an 'id'.
 `;

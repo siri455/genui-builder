@@ -15,8 +15,13 @@ export default function App() {
     return localStorage.getItem('genui_theme') === 'dark';
   });
 
-  const [currentSchema, setCurrentSchema] = useState<UISchema>(PRESET_TEMPLATES[0].schema);
-  const [activePrompt, setActivePrompt] = useState<string>(PRESET_TEMPLATES[0].prompt);
+  const [isOfflineMode, setIsOfflineMode] = useState<boolean>(() => {
+    return localStorage.getItem('genui_offline_mode') === 'true' || !navigator.onLine;
+  });
+
+  const emptySchema: UISchema = { title: '', description: '', components: [] };
+  const [currentSchema, setCurrentSchema] = useState<UISchema>(emptySchema);
+  const [activePrompt, setActivePrompt] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [generationNotice, setGenerationNotice] = useState<{ message: string; type: 'success' | 'info' | 'warning' } | null>(null);
 
@@ -47,18 +52,63 @@ export default function App() {
     }
   }, [darkMode]);
 
+  // Offline Mode persistence
+  useEffect(() => {
+    localStorage.setItem('genui_offline_mode', isOfflineMode ? 'true' : 'false');
+  }, [isOfflineMode]);
+
+  // Listen to browser online/offline status
+  useEffect(() => {
+    const handleOffline = () => setIsOfflineMode(true);
+    const handleOnline = () => {
+      // Keep offline mode if manually set, otherwise auto online
+    };
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
+
   // Save savedSchemas to localStorage
   useEffect(() => {
     localStorage.setItem('genui_saved_schemas', JSON.stringify(savedSchemas));
   }, [savedSchemas]);
 
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
+  const toggleOfflineMode = () => {
+    setIsOfflineMode((prev) => {
+      const next = !prev;
+      setGenerationNotice({
+        message: next
+          ? 'Offline Mode Enabled — All UI generation is processed 100% locally on client without API or cloud services.'
+          : 'Online API Mode Active — Calls server endpoint or falls back to client engine as needed.',
+        type: 'info',
+      });
+      return next;
+    });
+  };
 
   // Core API Handler: Generate UI Schema
   const handleGenerateUI = async (promptText: string) => {
     setIsLoading(true);
     setActivePrompt(promptText);
     setGenerationNotice(null);
+
+    // Direct Offline Generation (0 API or Cloud Services required)
+    if (isOfflineMode || !navigator.onLine) {
+      setTimeout(() => {
+        const offlineSchema = getFallbackSchemaForPrompt(promptText);
+        setCurrentSchema(offlineSchema);
+        setGenerationNotice({
+          message: 'UI generated 100% offline using client-side rule engine (No API / Cloud service used).',
+          type: 'info',
+        });
+        setIsLoading(false);
+      }, 400); // realistic slight loading effect
+      return;
+    }
 
     try {
       const response = await fetch('/generate-ui', {
@@ -75,7 +125,7 @@ export default function App() {
       if (data && data.schema && Array.isArray(data.schema.components)) {
         setCurrentSchema(data.schema);
         setGenerationNotice({
-          message: data.message || 'UI layout successfully compiled by GenUI AI engine.',
+          message: data.message || 'UI layout successfully compiled.',
           type: data.source === 'gemini' ? 'success' : 'info',
         });
       } else {
@@ -86,7 +136,7 @@ export default function App() {
       const fallback = getFallbackSchemaForPrompt(promptText);
       setCurrentSchema(fallback);
       setGenerationNotice({
-        message: 'Loaded high-fidelity layout engine response.',
+        message: 'Network offline or API unavailable. UI generated using standalone client engine.',
         type: 'info',
       });
     } finally {
@@ -187,10 +237,10 @@ export default function App() {
   };
 
   const handleResetCanvas = () => {
-    setCurrentSchema(PRESET_TEMPLATES[0].schema);
-    setActivePrompt(PRESET_TEMPLATES[0].prompt);
+    setCurrentSchema({ title: '', description: '', components: [] });
+    setActivePrompt('');
     setGenerationNotice({
-      message: 'Canvas reset to default Startup Burn Rate template.',
+      message: 'Canvas reset to empty state.',
       type: 'info',
     });
   };
@@ -208,6 +258,18 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const handleImportJSON = (schema: any) => {
+    if (schema && schema.components && Array.isArray(schema.components)) {
+      setCurrentSchema(schema);
+      setGenerationNotice({
+        message: `Successfully imported schema: "${schema.title || 'Untitled'}"`,
+        type: 'success',
+      });
+    } else {
+      alert("The imported JSON does not appear to be a valid GenUI schema.");
+    }
+  };
+
   const currentEditingComponent = currentSchema.components.find((c) => c.id === editingComponentId) || null;
 
   return (
@@ -216,12 +278,15 @@ export default function App() {
       <Navbar
         darkMode={darkMode}
         onToggleDarkMode={toggleDarkMode}
+        isOfflineMode={isOfflineMode}
+        onToggleOfflineMode={toggleOfflineMode}
         onOpenSchemaViewer={() => setIsSchemaViewerOpen(true)}
         onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
         onOpenAddComponent={() => setIsAddComponentOpen(true)}
         savedCount={savedSchemas.length}
         onResetCanvas={handleResetCanvas}
         onExportJSON={handleExportJSON}
+        onImportJSON={handleImportJSON}
       />
 
       {/* Hero Natural Language Prompt Section */}
