@@ -19,8 +19,9 @@ export default function App() {
     return localStorage.getItem('genui_offline_mode') === 'true' || !navigator.onLine;
   });
 
-  const [currentSchema, setCurrentSchema] = useState<UISchema>(PRESET_TEMPLATES[0].schema);
-  const [activePrompt, setActivePrompt] = useState<string>(PRESET_TEMPLATES[0].prompt);
+  const emptySchema: UISchema = { title: '', description: '', components: [] };
+  const [currentSchema, setCurrentSchema] = useState<UISchema>(emptySchema);
+  const [activePrompt, setActivePrompt] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [generationNotice, setGenerationNotice] = useState<{ message: string; type: 'success' | 'info' | 'warning' } | null>(null);
 
@@ -236,10 +237,10 @@ export default function App() {
   };
 
   const handleResetCanvas = () => {
-    setCurrentSchema(PRESET_TEMPLATES[0].schema);
-    setActivePrompt(PRESET_TEMPLATES[0].prompt);
+    setCurrentSchema({ title: '', description: '', components: [] });
+    setActivePrompt('');
     setGenerationNotice({
-      message: 'Canvas reset to default Startup Burn Rate template.',
+      message: 'Canvas reset to empty state.',
       type: 'info',
     });
   };
