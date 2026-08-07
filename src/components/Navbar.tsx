@@ -42,7 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 GenUI Builder
               </h1>
               <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60">
-                v2.5
+                v1
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
@@ -57,11 +57,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             id="btn-toggle-offline-mode"
             onClick={onToggleOfflineMode}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all ${
-              isOfflineMode
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all ${isOfflineMode
                 ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
                 : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-            }`}
+              }`}
             title={isOfflineMode ? 'Offline Mode Active (No Cloud/API required)' : 'Online Mode (Calls API or uses client engine fallback)'}
           >
             {isOfflineMode ? <WifiOff className="w-3.5 h-3.5 shrink-0" /> : <Wifi className="w-3.5 h-3.5 shrink-0" />}
