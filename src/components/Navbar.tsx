@@ -12,6 +12,7 @@ interface NavbarProps {
   savedCount: number;
   onResetCanvas: () => void;
   onExportJSON: () => void;
+  onImportJSON: (schema: any) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -25,7 +26,32 @@ export const Navbar: React.FC<NavbarProps> = ({
   savedCount,
   onResetCanvas,
   onExportJSON,
+  onImportJSON,
 }) => {
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const schema = JSON.parse(content);
+        onImportJSON(schema);
+      } catch (err) {
+        console.error("Failed to parse imported JSON:", err);
+        alert("Invalid JSON file. Could not import schema.");
+      }
+      // Reset input so the same file can be selected again
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -78,6 +104,24 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Add Component</span>
+          </button>
+
+          {/* Import JSON */}
+          <input
+            type="file"
+            accept=".json"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            id="btn-import-json"
+            onClick={() => fileInputRef.current?.click()}
+            className="p-2 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5"
+            title="Upload JSON schema"
+          >
+            <Download className="w-4 h-4 text-slate-500 dark:text-slate-400 rotate-180" />
+            <span className="hidden md:inline">Import</span>
           </button>
 
           {/* Export JSON */}

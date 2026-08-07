@@ -257,6 +257,18 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const handleImportJSON = (schema: any) => {
+    if (schema && schema.components && Array.isArray(schema.components)) {
+      setCurrentSchema(schema);
+      setGenerationNotice({
+        message: `Successfully imported schema: "${schema.title || 'Untitled'}"`,
+        type: 'success',
+      });
+    } else {
+      alert("The imported JSON does not appear to be a valid GenUI schema.");
+    }
+  };
+
   const currentEditingComponent = currentSchema.components.find((c) => c.id === editingComponentId) || null;
 
   return (
@@ -273,6 +285,7 @@ export default function App() {
         savedCount={savedSchemas.length}
         onResetCanvas={handleResetCanvas}
         onExportJSON={handleExportJSON}
+        onImportJSON={handleImportJSON}
       />
 
       {/* Hero Natural Language Prompt Section */}
