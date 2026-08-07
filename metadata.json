@@ -1,0 +1,6 @@
+{
+  "name": "GenUI Builder",
+  "description": "Generates dynamic user interfaces based on natural language input using AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
