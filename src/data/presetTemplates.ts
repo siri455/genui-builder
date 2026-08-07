@@ -422,7 +422,44 @@ export const PRESET_TEMPLATES: PresetTemplate[] = [
 export function getFallbackSchemaForPrompt(prompt: string): UISchema {
   const lower = prompt.toLowerCase();
 
-  // 1. Startup Burn Rate / Finance
+  // 1. Single Form / Registration (Prioritized over generic dashboards)
+  if (lower.includes('form') || lower.includes('register') || lower.includes('login') || lower.includes('signup')) {
+    const isStudent = lower.includes('student');
+    const title = isStudent ? 'Student Registration Form' : 'Registration Form';
+    const fields = isStudent 
+      ? [
+          { id: 'f-1', name: 'firstName', label: 'First Name', type: 'text', placeholder: 'Jane', required: true },
+          { id: 'f-2', name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Doe', required: true },
+          { id: 'f-3', name: 'email', label: 'Student Email', type: 'text', placeholder: 'jane.doe@university.edu', required: true },
+          { id: 'f-4', name: 'dob', label: 'Date of Birth', type: 'date', required: true },
+          { id: 'f-5', name: 'course', label: 'Course/Major', type: 'select', options: ['Computer Science', 'Business', 'Engineering', 'Arts', 'Science'] },
+          { id: 'f-6', name: 'enrollmentTerm', label: 'Enrollment Term', type: 'select', options: ['Fall 2026', 'Spring 2027', 'Summer 2027'] },
+        ]
+      : [
+          { id: 'f-1', name: 'firstName', label: 'First Name', type: 'text', placeholder: 'John', required: true },
+          { id: 'f-2', name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Doe', required: true },
+          { id: 'f-3', name: 'email', label: 'Email Address', type: 'text', placeholder: 'john@example.com', required: true },
+          { id: 'f-4', name: 'password', label: 'Password', type: 'text', placeholder: '••••••••', required: true },
+        ];
+
+    return {
+      title,
+      description: 'A custom interactive form generated based on your request.',
+      category: 'Form',
+      components: [
+        {
+          id: 'form-custom-1',
+          type: 'form',
+          title,
+          description: 'Please fill out the details below.',
+          submitLabel: 'Submit Registration',
+          fields,
+        },
+      ],
+    };
+  }
+
+  // 2. Startup Burn Rate / Finance
   if (lower.includes('burn') || lower.includes('expense') || lower.includes('finance') || lower.includes('budget')) {
     return PRESET_TEMPLATES[0].schema;
   }
